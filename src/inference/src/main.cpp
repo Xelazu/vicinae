@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 #include "inference-service.hpp"
-#include "whisper.h"
+#include "transcribe.h"
 
 #ifdef _WIN32
 #include <fcntl.h>
@@ -64,14 +64,16 @@ void serve(inference_gen::Server &server) {
   }
 }
 
-void quietLog(ggml_log_level level, const char *text, void *) {
-  if (level == GGML_LOG_LEVEL_WARN || level == GGML_LOG_LEVEL_ERROR) std::cerr << text << std::flush;
+void quietLog(transcribe_log_level level, const char *text, void *) {
+  if (level == TRANSCRIBE_LOG_LEVEL_WARN || level == TRANSCRIBE_LOG_LEVEL_ERROR) {
+    std::cerr << text << std::flush;
+  }
 }
 
 } // namespace
 
 int main(int argc, char **argv) {
-  whisper_log_set(quietLog, nullptr);
+  transcribe_log_set(quietLog, nullptr);
 #ifdef _WIN32
   _setmode(_fileno(stdin), _O_BINARY);
   _setmode(_fileno(stdout), _O_BINARY);
