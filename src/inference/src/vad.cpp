@@ -90,12 +90,8 @@ std::optional<VoiceActivityDetector> VoiceActivityDetector::create() {
   }
   Model model(rawModel);
 
-  transcribe_vad_session_params sessionParams;
-  transcribe_vad_session_params_init(&sessionParams);
-  sessionParams.n_threads = 1;
-
   transcribe_vad_session *rawSession = nullptr;
-  if (const auto status = transcribe_vad_session_init(model.get(), &sessionParams, &rawSession);
+  if (const auto status = transcribe_vad_session_init(model.get(), nullptr, &rawSession);
       status != TRANSCRIBE_OK) {
     std::cerr << "Failed to start voice activity detection: " << transcribe_status_string(status) << '\n';
     return std::nullopt;
