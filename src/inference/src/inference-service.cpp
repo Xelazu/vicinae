@@ -195,7 +195,8 @@ InferenceService::Response InferenceService::runModel(const inference_gen::Trans
 
   const auto status = transcribe_run(session, pcm.data(), static_cast<int>(pcm.size()), &params);
   // the text up to the cut is still worth returning
-  const bool truncated = transcribe_was_truncated(session);
+  const bool truncated =
+      status == TRANSCRIBE_ERR_OUTPUT_TRUNCATED || status == TRANSCRIBE_ERR_OUTPUT_REPETITION;
   if (status != TRANSCRIBE_OK && !truncated) {
     return std::unexpected(std::format("Failed to transcribe: {}", transcribe_status_string(status)));
   }
