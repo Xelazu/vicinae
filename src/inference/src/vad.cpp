@@ -1,8 +1,8 @@
 #include "vad.hpp"
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <format>
-#include <fstream>
 #include <iostream>
 #include <random>
 #include <system_error>
@@ -28,11 +28,12 @@ public:
 
     std::random_device random;
     m_path = dir / std::format("vicinae-vad-{:08x}{:08x}.bin", random(), random());
-    std::ofstream file(m_path, std::ios::binary | std::ios::noreplace);
-    m_created = file.is_open();
-    file.write(reinterpret_cast<const char *>(SILERO_MODEL), static_cast<std::streamsize>(SILERO_MODEL_SIZE));
-    file.close();
-    m_written = file.good();
+    // std::ios::noreplace needs a newer libc++ than the one macOS 14 ships
+    std::FILE *file = std::fopen(path().c_str(), "wbx");
+    if (!file) return;
+    m_created = true;
+    const bool complete = std::fwrite(SILERO_MODEL, 1, SILERO_MODEL_SIZE, file) == SILERO_MODEL_SIZE;
+    m_written = std::fclose(file) == 0 && complete;
   }
 
   EmbeddedModelFile(const EmbeddedModelFile &) = delete;

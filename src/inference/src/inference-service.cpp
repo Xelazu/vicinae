@@ -46,7 +46,7 @@ bool supportsLanguage(const transcribe_model *model, std::string_view language) 
 } // namespace
 
 void InferenceService::SessionDeleter::operator()(transcribe_session *session) const {
-  transcribe_close(session);
+  transcribe_session_free(session);
 }
 
 InferenceService::InferenceService(inference_gen::RpcTransport &transport, bool useGpu)
@@ -170,8 +170,6 @@ InferenceService::Response InferenceService::runModel(const inference_gen::Trans
 
   transcribe_run_params params;
   transcribe_run_params_init(&params);
-  // Whisper needs timestamps to stitch recordings longer than its 30 s window.
-  params.timestamps = TRANSCRIBE_TIMESTAMPS_SEGMENT;
 
   if (req.language) {
     if (supportsLanguage(model, *req.language)) {

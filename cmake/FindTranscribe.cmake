@@ -1,7 +1,9 @@
-# transcribe.cpp installs no CMake package, only its headers and libraries. Only shared builds are
-# supported: a static one would also need every ggml library it was built with.
+# transcribe.cpp installs no CMake package, only its headers and libraries. A static build would also
+# need every ggml library it was built with, so only shared ones are accepted. Windows always fetches it.
 find_path(TRANSCRIBE_INCLUDE_DIR transcribe.h)
-find_library(TRANSCRIBE_LIBRARY transcribe)
+if (NOT WIN32)
+	find_library(TRANSCRIBE_LIBRARY "${CMAKE_SHARED_LIBRARY_PREFIX}transcribe${CMAKE_SHARED_LIBRARY_SUFFIX}")
+endif()
 mark_as_advanced(TRANSCRIBE_INCLUDE_DIR TRANSCRIBE_LIBRARY)
 
 if (TRANSCRIBE_INCLUDE_DIR)

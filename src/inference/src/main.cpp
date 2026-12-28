@@ -65,9 +65,10 @@ void serve(inference_gen::Server &server) {
 }
 
 void quietLog(transcribe_log_level level, const char *text, void *) {
-  if (level == TRANSCRIBE_LOG_LEVEL_WARN || level == TRANSCRIBE_LOG_LEVEL_ERROR) {
-    std::cerr << text << std::flush;
-  }
+  if (level != TRANSCRIBE_LOG_LEVEL_WARN && level != TRANSCRIBE_LOG_LEVEL_ERROR) return;
+  std::cerr << text;
+  if (!std::string_view{text}.ends_with('\n')) std::cerr << '\n';
+  std::cerr << std::flush;
 }
 
 } // namespace
